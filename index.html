@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мой Кликер</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            background-color: #1c1c1e;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        .score-box { text-align: center; margin-top: 20px; }
+        .score { font-size: 48px; font-weight: bold; color: #ffd700; }
+        .tap-btn {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff9f0a, #ff3b30);
+            border: 8px solid #ffd700;
+            font-size: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 159, 10, 0.4);
+            transition: transform 0.08s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tap-btn:active { transform: scale(0.92); }
+        .upgrade-btn {
+            background-color: #2c2c2e;
+            color: white;
+            border: 2px solid #ffd700;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 320px;
+        }
+        .upgrade-btn:disabled { opacity: 0.5; border-color: #555; }
+    </style>
+</head>
+<body>
+    <div class="score-box">
+        <div>Ваш баланс</div>
+        <div class="score" id="score">0</div>
+        <div id="power-info">Сила клика: +1</div>
+    </div>
+
+    <div class="tap-btn" id="tap-btn">🔥</div>
+
+    <button class="upgrade-btn" id="upgrade-btn">
+        Улучшить клик (+1) — Цена: <span id="cost">10</span>
+    </button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем игру на весь экран
+
+        let score = Number(localStorage.getItem('score')) || 0;
+        let power = Number(localStorage.getItem('power')) || 1;
+        let cost = Number(localStorage.getItem('cost')) || 10;
+
+        const scoreEl = document.getElementById('score');
+        const powerEl = document.getElementById('power-info');
+        const costEl = document.getElementById('cost');
+        const tapBtn = document.getElementById('tap-btn');
+        const upgradeBtn = document.getElementById('upgrade-btn');
+
+        function updateUI() {
+            scoreEl.innerText = score;
+            powerEl.innerText = `Сила клика: +${power}`;
+            costEl.innerText = cost;
+            upgradeBtn.disabled = score < cost;
+            localStorage.setItem('score', score);
+            localStorage.setItem('power', power);
+            localStorage.setItem('cost', cost);
+        }
+
+        tapBtn.addEventListener('click', () => {
+            score += power;
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); // Вибрация при нажатии
+            updateUI();
+        });
+
+        upgradeBtn.addEventListener('click', () => {
+            if (score >= cost) {
+                score -= cost;
+                power += 1;
+                cost = Math.floor(cost * 1.5);
+                updateUI();
+            }
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
